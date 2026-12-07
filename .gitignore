@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local data: vector database and uploaded PDFs
+chroma_db/
+data/documents/
+
+# Environment / editor
+.env
+.vscode/
+.idea/
+.claude/

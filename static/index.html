@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F7F4EC">
+    <title>Knowledge AI — Document Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231F3D2F'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' fill='%23F7F4EC' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- Reusable SVG icons (referenced with <use href="#icon-...">) -->
+    <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+        <symbol id="icon-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></symbol>
+        <symbol id="icon-page" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /></symbol>
+    </svg>
+
+    <div class="app" id="app">
+
+        <!-- ============ Sidebar ============ -->
+        <aside class="sidebar" id="sidebar" aria-label="Workspace">
+
+            <div class="sidebar-top">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">K</span>
+                    <span class="brand-name">Knowledge <em>AI</em></span>
+                </div>
+
+                <button class="icon-button sidebar-close" id="sidebar-close" type="button" aria-label="Close sidebar">
+                    <svg class="icon"><use href="#icon-close" /></svg>
+                </button>
+            </div>
+
+            <div class="sidebar-actions">
+                <button class="button button-primary" id="new-chat-button" type="button">
+                    <svg class="icon"><use href="#icon-plus" /></svg>
+                    New chat
+                </button>
+
+                <button class="button button-secondary" id="upload-button" type="button">
+                    <svg class="icon"><use href="#icon-upload" /></svg>
+                    Upload PDF
+                </button>
+            </div>
+
+            <section class="sidebar-section" aria-labelledby="document-heading">
+                <h2 class="sidebar-label" id="document-heading">Document</h2>
+
+                <!-- Filled in by renderDocumentCard() in script.js -->
+                <div class="document-card" id="document-card" aria-live="polite"></div>
+            </section>
+
+            <div class="sidebar-footer">
+                <svg class="icon"><use href="#icon-lock" /></svg>
+                <span>Runs locally with Llama&nbsp;3.2 via Ollama. Your files never leave this machine.</span>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+
+        <!-- ============ Main chat area ============ -->
+        <main class="main">
+
+            <header class="topbar">
+                <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
+                    <svg class="icon"><use href="#icon-menu" /></svg>
+                </button>
+
+                <div class="assistant-identity">
+                    <span class="avatar" aria-hidden="true">K</span>
+                    <div>
+                        <p class="assistant-name">Knowledge Assistant</p>
+                        <p class="assistant-status" id="assistant-status">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Waiting for a document</span>
+                        </p>
+                    </div>
+                </div>
+
+                <button class="button button-ghost" id="clear-chat-button" type="button" title="Clear conversation">
+                    <svg class="icon"><use href="#icon-trash" /></svg>
+                    <span class="button-label">Clear chat</span>
+                </button>
+            </header>
+
+            <div class="chat-scroll" id="chat-scroll">
+                <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+            </div>
+
+            <footer class="composer">
+                <form class="composer-box" id="composer-form" autocomplete="off">
+                    <label class="visually-hidden" for="question-input">Ask a question about your document</label>
+                    <textarea
+                        id="question-input"
+                        rows="1"
+                        placeholder="Upload a PDF to start asking questions"
+                        disabled
+                    ></textarea>
+
+                    <button class="send-button" id="send-button" type="submit" aria-label="Send question" disabled>
+                        <svg class="icon"><use href="#icon-send" /></svg>
+                    </button>
+                </form>
+
+                <p class="composer-note">
+                    Answers come only from your uploaded document. Each question is answered on its own — the assistant doesn't remember earlier messages.
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Full-window drag-and-drop overlay -->
+    <div class="drop-overlay" id="drop-overlay" hidden>
+        <div class="drop-overlay-inner">
+            <svg class="icon"><use href="#icon-upload" /></svg>
+            <p>Drop your PDF to upload</p>
+        </div>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="assertive"></div>
+
+    <input type="file" id="pdf-input" accept="application/pdf,.pdf" hidden>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
