@@ -6,9 +6,9 @@ Everything runs on your own machine no paid APIs and no external AI services.
 
 ## How it works
 
-1. **Upload** — the PDF's text is extracted page by page (`pypdf`) and split into overlapping chunks.
-2. **Embed** — each chunk is embedded with `sentence-transformers/all-MiniLM-L6-v2` and stored in ChromaDB, tagged with a unique `document_id`.
-3. **Ask** — the question is embedded, the 3 most relevant chunks *from that document* are retrieved, and Llama 3.2 (via Ollama) answers using only that context.
+1. **Upload** - the PDF's text is extracted page by page (`pypdf`) and split into overlapping chunks.
+2. **Embed** - each chunk is embedded with `sentence-transformers/all-MiniLM-L6-v2` and stored in ChromaDB, tagged with a unique `document_id`.
+3. **Ask** - the question is embedded, the 3 most relevant chunks *from that document* are retrieved, and Llama 3.2 (via Ollama) answers using only that context.
 
 ## Tech stack
 
